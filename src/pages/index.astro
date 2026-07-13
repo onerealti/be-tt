@@ -62,58 +62,93 @@ const branches = data.branches;
 					<!-- Category Selection Screen -->
 					<div id="category-selector-panel" class="selection-panel">
 						<div class="category-list">
-							<button class="category-btn stagger-item" data-category="computing" style="animation-delay: 50ms">
+							<button class="category-btn stagger-item" onclick="window.selectCategory('computing', 'Computing & IT')" style="animation-delay: 50ms">
 								<span class="dot cyan"></span>
 								<span class="label">Computing & IT</span>
 								<span class="chevron">→</span>
 							</button>
-							<button class="category-btn stagger-item" data-category="electronics" style="animation-delay: 100ms">
+							<button class="category-btn stagger-item" onclick="window.selectCategory('electronics', 'Electrical & Telecom')" style="animation-delay: 100ms">
 								<span class="dot purple"></span>
 								<span class="label">Electrical & Telecom</span>
 								<span class="chevron">→</span>
 							</button>
-							<button class="category-btn stagger-item" data-category="core" style="animation-delay: 150ms">
+							<button class="category-btn stagger-item" onclick="window.selectCategory('core', 'Core Engineering')" style="animation-delay: 150ms">
 								<span class="dot amber"></span>
 								<span class="label">Core Engineering</span>
 								<span class="chevron">→</span>
 							</button>
 						</div>
 					</div>
+				</div>
+			</section>
 
-					<!-- Branch Selection Screen -->
-					<div id="branch-selector-panel" class="selection-panel hidden">
-						<button id="back-to-categories" class="back-link">← Back to categories</button>
-						
-						<div id="branch-group-computing" class="branch-list hidden">
-							<button class="branch-btn stagger-item" data-branch-id="cse" style="animation-delay: 30ms">Computer Science & Engg.</button>
-							<button class="branch-btn stagger-item" data-branch-id="it" style="animation-delay: 60ms">Information Technology</button>
-							<button class="branch-btn stagger-item" data-branch-id="cme" style="animation-delay: 90ms">Computer Engineering (CME)</button>
-							<button class="branch-btn stagger-item" data-branch-id="cse_ai" style="animation-delay: 120ms">CSE (Artificial Intelligence)</button>
-							<button class="branch-btn stagger-item" data-branch-id="cse_aiml" style="animation-delay: 150ms">CSE (AI & ML)</button>
-							<button class="branch-btn stagger-item" data-branch-id="cse_ds" style="animation-delay: 180ms">CSE (Data Science)</button>
-						</div>
+			<!-- 2. BRANCH SELECTION SCREEN (Dedicated Isolated Stage) -->
+			<section id="branch-screen" class="branch-container hidden">
+				<div class="branch-card glass animate-fade-in">
+					<button id="back-to-categories" class="back-link" onclick="window.goBackToCategories()">← Back to categories</button>
+					
+					<div class="uni-tag">Step 02</div>
+					<h2>Select Specialization</h2>
+					<p id="branch-screen-subtitle" class="subtitle" style="margin-bottom: 1.5rem;">Choose your specific branch timetable.</p>
+					
+					<div id="branch-group-computing" class="branch-list hidden">
+						<button class="branch-btn stagger-item" onclick="window.selectBranch('cse')" style="animation-delay: 30ms">Computer Science & Engg.</button>
+						<button class="branch-btn stagger-item" onclick="window.selectBranch('it')" style="animation-delay: 60ms">Information Technology</button>
+						<button class="branch-btn stagger-item" onclick="window.selectBranch('cme')" style="animation-delay: 90ms">Computer Engineering (CME)</button>
+						<button class="branch-btn stagger-item" onclick="window.selectBranch('cse_ai')" style="animation-delay: 120ms">CSE (Artificial Intelligence)</button>
+						<button class="branch-btn stagger-item" onclick="window.selectBranch('cse_aiml')" style="animation-delay: 150ms">CSE (AI & ML)</button>
+						<button class="branch-btn stagger-item" onclick="window.selectBranch('cse_ds')" style="animation-delay: 180ms">CSE (Data Science)</button>
+					</div>
 
-						<div id="branch-group-electronics" class="branch-list hidden">
-							<button class="branch-btn stagger-item" data-branch-id="ece" style="animation-delay: 30ms">Electronics & Comm. Engg.</button>
-							<button class="branch-btn stagger-item" data-branch-id="ete" style="animation-delay: 60ms">Electronics & Telecom. Engg.</button>
-							<button class="branch-btn stagger-item" data-branch-id="eee" style="animation-delay: 90ms">Electrical & Electronics Engg.</button>
-						</div>
+					<div id="branch-group-electronics" class="branch-list hidden">
+						<button class="branch-btn stagger-item" onclick="window.selectBranch('ece')" style="animation-delay: 30ms">Electronics & Comm. Engg.</button>
+						<button class="branch-btn stagger-item" onclick="window.selectBranch('ete')" style="animation-delay: 60ms">Electronics & Telecom. Engg.</button>
+						<button class="branch-btn stagger-item" onclick="window.selectBranch('eee')" style="animation-delay: 90ms">Electrical & Electronics Engg.</button>
+					</div>
 
-						<div id="branch-group-core" class="branch-list hidden">
-							<button class="branch-btn stagger-item" data-branch-id="civil" style="animation-delay: 30ms">Civil Engineering</button>
-							<button class="branch-btn stagger-item" data-branch-id="mech" style="animation-delay: 60ms">Mechanical Engineering</button>
-						</div>
+					<div id="branch-group-core" class="branch-list hidden">
+						<button class="branch-btn stagger-item" onclick="window.selectBranch('civil')" style="animation-delay: 30ms">Civil Engineering</button>
+						<button class="branch-btn stagger-item" onclick="window.selectBranch('mech')" style="animation-delay: 60ms">Mechanical Engineering</button>
 					</div>
 				</div>
 			</section>
 
-			<!-- 2. SIMPLIFIED WORKSPACE SCREEN -->
+			<!-- 3. STAGING SCREEN (Dedicated Intermediate Page Station) -->
+			<section id="staging-screen" class="staging-container hidden">
+				<div class="staging-card glass animate-fade-in">
+					<button id="back-to-branches" class="back-link" onclick="window.goBackToBranches()">← Change selection</button>
+					
+					<div class="uni-tag">Configuration Gate</div>
+					<h2>Initialize Schedule</h2>
+					<p class="subtitle" style="margin-bottom: 1.5rem;">Configure preference filters for your selected branch.</p>
+					
+					<div class="review-summary glass stagger-item" style="animation-delay: 40ms">
+						<span class="review-label">Selected Course</span>
+						<h3 id="review-branch-name" class="review-value">Computer Science</h3>
+					</div>
+					
+					<div class="review-actions">
+						<button id="btn-proceed-backlogs" class="category-btn primary-action stagger-item" onclick="window.proceedWithBacklogs()" style="animation-delay: 80ms">
+							<span class="dot purple"></span>
+							<span class="label">Configure Backlog Exams</span>
+							<span class="chevron">→</span>
+						</button>
+						<button id="btn-proceed-main" class="category-btn secondary-action stagger-item" onclick="window.proceedWithMain()" style="animation-delay: 120ms">
+							<span class="dot cyan"></span>
+							<span class="label">View Main Exams Only</span>
+							<span class="chevron">→</span>
+						</button>
+					</div>
+				</div>
+			</section>
+
+			<!-- 4. SIMPLIFIED WORKSPACE SCREEN -->
 			<section id="workspace-screen" class="workspace-container hidden">
 				<!-- Navigation Header -->
 				<header class="workspace-header">
 					<div class="header-nav-row">
-						<button id="change-branch-btn" class="nav-back-link">← Change Branch</button>
-						<button id="export-png-btn" class="nav-back-link icon-only" aria-label="Save as PNG Image" title="Save as PNG Image">
+						<button id="change-branch-btn" class="nav-back-link" onclick="window.goBackToHome()">← Change Branch</button>
+						<button id="export-png-btn" class="nav-back-link icon-only" onclick="window.exportPNG()" aria-label="Save as PNG Image" title="Save as PNG Image">
 							<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
 						</button>
 					</div>
@@ -123,7 +158,7 @@ const branches = data.branches;
 
 				<!-- Backlog Configuration Selector -->
 				<div class="backlog-collapsible glass">
-					<button id="toggle-backlog-btn" class="collapse-trigger">
+					<button id="toggle-backlog-btn" class="collapse-trigger" onclick="window.toggleBacklogs()">
 						<span class="trigger-label">➕ Include Backlog Subjects</span>
 						<span class="trigger-icon">▼</span>
 					</button>
@@ -154,13 +189,15 @@ const branches = data.branches;
 
 			// DOM Elements
 			const landingScreen = document.getElementById('landing-screen');
+			const branchScreen = document.getElementById('branch-screen');
+			const stagingScreen = document.getElementById('staging-screen');
 			const workspaceScreen = document.getElementById('workspace-screen');
+			
 			const categorySelectorPanel = document.getElementById('category-selector-panel');
-			const branchSelectorPanel = document.getElementById('branch-selector-panel');
-			const backToCategories = document.getElementById('back-to-categories');
+			const branchScreenSubtitle = document.getElementById('branch-screen-subtitle');
+			const reviewBranchName = document.getElementById('review-branch-name');
 			
 			const activeBranchTitle = document.getElementById('active-branch-title');
-			const changeBranchBtn = document.getElementById('change-branch-btn');
 			const exportPngBtn = document.getElementById('export-png-btn');
 			
 			const toggleBacklogBtn = document.getElementById('toggle-backlog-btn');
@@ -185,50 +222,82 @@ const branches = data.branches;
 				}, 150);
 			};
 
-			// Handle category select
-			document.querySelectorAll('.category-btn').forEach(btn => {
-				btn.addEventListener('click', () => {
-					const category = btn.dataset.category;
-					fadeTransition(categorySelectorPanel, branchSelectorPanel, () => {
-						document.querySelectorAll('.branch-list').forEach(l => l.classList.add('hidden'));
-						document.getElementById(`branch-group-${category}`).classList.remove('hidden');
-					});
+			// First click on category -> transitions immediately to branch selection stage
+			window.selectCategory = (category, label) => {
+				fadeTransition(landingScreen, branchScreen, () => {
+					branchScreenSubtitle.textContent = `${label} specialization schedules.`;
+					document.querySelectorAll('.branch-list').forEach(l => l.classList.add('hidden'));
+					document.getElementById(`branch-group-${category}`).classList.remove('hidden');
 				});
-			});
+			};
 
-			// Back to categories
-			backToCategories.addEventListener('click', () => {
-				fadeTransition(branchSelectorPanel, categorySelectorPanel);
-			});
+			// Back to categories from branch screen
+			window.goBackToCategories = () => {
+				fadeTransition(branchScreen, landingScreen);
+			};
 
-			// Handle course select
-			document.querySelectorAll('.branch-btn').forEach(btn => {
-				btn.addEventListener('click', () => {
-					activeBranchId = btn.dataset.branchId;
-					const branch = branches.find(b => b.id === activeBranchId);
+			// Select branch -> transitions to staging config screen
+			window.selectBranch = (branchId) => {
+				activeBranchId = branchId;
+				const branch = branches.find(b => b.id === activeBranchId);
+				
+				fadeTransition(branchScreen, stagingScreen, () => {
+					reviewBranchName.textContent = branch.name;
+				});
+			};
+
+			// Back to branch list from staging screen
+			window.goBackToBranches = () => {
+				fadeTransition(stagingScreen, branchScreen);
+			};
+
+			// Proceed to Timetable: Option A (Configure Backlogs)
+			window.proceedWithBacklogs = () => {
+				const branch = branches.find(b => b.id === activeBranchId);
+				fadeTransition(stagingScreen, workspaceScreen, () => {
+					activeBranchTitle.textContent = branch.name;
+					renderBacklogOptions();
+					renderTimetable();
 					
-					fadeTransition(landingScreen, workspaceScreen, () => {
-						activeBranchTitle.textContent = branch.name;
-						renderBacklogOptions();
-						renderTimetable();
-					});
+					// Automatically trigger backlog selector open state
+					backlogCheckboxesPanel.classList.add('open');
+					timetableList.classList.add('hidden');
+					exportPngBtn.classList.add('hidden');
+					toggleBacklogBtn.querySelector('.trigger-label').textContent = "Confirm & View Timetable";
 				});
-			});
+			};
 
-			// Back to home
-			changeBranchBtn.addEventListener('click', () => {
+			// Proceed to Timetable: Option B (Main Schedule Only)
+			window.proceedWithMain = () => {
+				const branch = branches.find(b => b.id === activeBranchId);
+				fadeTransition(stagingScreen, workspaceScreen, () => {
+					activeBranchTitle.textContent = branch.name;
+					renderBacklogOptions();
+					
+					// Pre-clear checkbox state just in case, then render
+					backlogCheckboxesPanel.querySelectorAll('.subject-checkbox').forEach(cb => cb.checked = false);
+					updateTriggerLabel();
+					renderTimetable();
+					
+					// Ensure list and export states are visible
+					backlogCheckboxesPanel.classList.remove('open');
+					timetableList.classList.remove('hidden');
+					exportPngBtn.classList.remove('hidden');
+				});
+			};
+
+			// Back to home from workspace (resets all states)
+			window.goBackToHome = () => {
 				fadeTransition(workspaceScreen, landingScreen, () => {
 					activeBranchId = null;
-					branchSelectorPanel.classList.add('hidden');
-					categorySelectorPanel.classList.remove('hidden');
 					backlogCheckboxesPanel.classList.remove('open');
 					timetableList.classList.remove('hidden');
 					toggleBacklogBtn.querySelector('.trigger-label').textContent = "➕ Include Backlog Subjects";
 				});
-			});
+			};
 
-			// Toggle Backlog Drawer & Hide/Show Timetable
-			toggleBacklogBtn.addEventListener('click', () => {
+			// Expose toggleBacklogs globally
+			window.toggleBacklogs = () => {
 				const isOpen = backlogCheckboxesPanel.classList.toggle('open');
 				
 				if (isOpen) {
@@ -241,7 +310,7 @@ const branches = data.branches;
 					updateTriggerLabel();
 					renderTimetable();
 				}
-			});
+			};
 
 			const updateTriggerLabel = () => {
 				const checkedCount = backlogCheckboxesPanel.querySelectorAll('.subject-checkbox:checked').length;
@@ -389,8 +458,8 @@ const branches = data.branches;
 				}).join('');
 			};
 
-			// Export to PNG Image via bundled html2canvas
-			exportPngBtn.addEventListener('click', () => {
+			// Expose exportPNG globally
+			window.exportPNG = () => {
 				const target = document.getElementById('timetable-list');
 				if (!target) return;
 
@@ -413,7 +482,7 @@ const branches = data.branches;
 					console.error('PNG export failed:', err);
 					exportPngBtn.style.opacity = '1';
 				});
-			});
+			};
 		</script>
 	</body>
 </html>
@@ -697,7 +766,19 @@ const branches = data.branches;
 		color: var(--text-primary);
 	}
 
-	/* Branches Panel List */
+	/* ==========================================================================
+	   Branch Selection Screen Style (Dedicated Stage Container - No scrollbars)
+	   ========================================================================== */
+	.branch-container {
+		width: 100%;
+		margin: auto 0;
+	}
+
+	.branch-card {
+		padding: 2.5rem;
+		border-radius: 20px;
+	}
+
 	.back-link {
 		background: none;
 		border: none;
@@ -719,18 +800,7 @@ const branches = data.branches;
 		display: flex;
 		flex-direction: column;
 		gap: 0.65rem;
-		max-height: 320px;
-		overflow-y: auto;
-		padding-right: 0.25rem;
-	}
-
-	.branch-list::-webkit-scrollbar {
-		width: 4px;
-	}
-
-	.branch-list::-webkit-scrollbar-thumb {
-		background: rgba(255, 255, 255, 0.1);
-		border-radius: 99px;
+		/* Completely laid out, no height limit or scroll overflow */
 	}
 
 	.branch-btn {
@@ -752,6 +822,71 @@ const branches = data.branches;
 		border-color: var(--border-hover);
 		color: var(--text-primary);
 		transform: translateX(3px);
+	}
+
+	/* ==========================================================================
+	   Staging Intermediate Screen Style
+	   ========================================================================== */
+	.staging-container {
+		width: 100%;
+		margin: auto 0;
+	}
+
+	.staging-card {
+		padding: 2.5rem;
+		border-radius: 20px;
+	}
+
+	.review-summary {
+		padding: 1.25rem 1.5rem;
+		border-radius: 12px;
+		margin-bottom: 1.5rem;
+		border: 1px solid var(--border);
+		background: rgba(255, 255, 255, 0.01);
+	}
+
+	.review-label {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		color: var(--text-muted);
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		display: block;
+		margin-bottom: 0.4rem;
+	}
+
+	.review-value {
+		font-family: var(--font-header);
+		font-size: 1.15rem;
+		font-weight: 800;
+		color: var(--text-primary);
+		line-height: 1.25;
+	}
+
+	.review-actions {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.category-btn.primary-action {
+		border-color: rgba(139, 92, 246, 0.35);
+		background: rgba(139, 92, 246, 0.03);
+	}
+
+	.category-btn.primary-action:hover {
+		border-color: rgba(139, 92, 246, 0.7);
+		background: rgba(139, 92, 246, 0.08);
+	}
+
+	.category-btn.secondary-action {
+		border-color: rgba(6, 182, 212, 0.35);
+		background: rgba(6, 182, 212, 0.03);
+	}
+
+	.category-btn.secondary-action:hover {
+		border-color: rgba(6, 182, 212, 0.7);
+		background: rgba(6, 182, 212, 0.08);
 	}
 
 	/* ==========================================================================
