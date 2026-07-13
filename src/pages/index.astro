@@ -1,0 +1,1043 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import YAML from 'yaml';
+
+// Load and parse the timetable data at build time
+const yamlPath = path.join(process.cwd(), 'src/data/timetable.yaml');
+const fileContent = fs.readFileSync(yamlPath, 'utf8');
+const data = YAML.parse(fileContent);
+const branches = data.branches;
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content="Simple exam timetable planner for MJCET / Osmania University B.E. Class of 2028. Consolidated Semester IV and backlog exams." />
+		<title>MJCET / OU B.E. Class of 2028 Timetable Planner</title>
+		
+		<!-- Google Fonts - Outfit & Plus Jakarta Sans -->
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+		
+		<!-- html2canvas library for PNG exports -->
+		<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" is:inline></script>
+	</head>
+	<body>
+		<!-- Soft Radial Background Glow -->
+		<div class="bg-glow"></div>
+
+		<main class="app-layout">
+			<!-- 1. LANDING SCREEN -->
+			<section id="landing-screen" class="landing-container">
+				<div class="landing-card glass animate-fade-in">
+					<div class="uni-tag">MJCET / Osmania University</div>
+					<h2>Select Discipline</h2>
+					<p class="subtitle">Choose your category to find your branch timetable.</p>
+					
+					<!-- High-Fidelity Details Badges -->
+					<div class="landing-badges">
+						<span class="badge">
+							<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="badge-icon"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path></svg>
+							Class of 2028
+						</span>
+						<span class="badge">
+							<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="badge-icon"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+							Semester IV & Backlogs
+						</span>
+					</div>
+					
+					<!-- Category Selection Screen -->
+					<div id="category-selector-panel" class="selection-panel">
+						<div class="category-list">
+							<button class="category-btn" data-category="computing">
+								<span class="dot cyan"></span>
+								<span class="label">Computing & IT</span>
+								<span class="chevron">→</span>
+							</button>
+							<button class="category-btn" data-category="electronics">
+								<span class="dot purple"></span>
+								<span class="label">Electrical & Telecom</span>
+								<span class="chevron">→</span>
+							</button>
+							<button class="category-btn" data-category="core">
+								<span class="dot amber"></span>
+								<span class="label">Core Engineering</span>
+								<span class="chevron">→</span>
+							</button>
+						</div>
+					</div>
+
+					<!-- Branch Selection Screen -->
+					<div id="branch-selector-panel" class="selection-panel hidden">
+						<button id="back-to-categories" class="back-link">← Back to categories</button>
+						
+						<div id="branch-group-computing" class="branch-list hidden">
+							<button class="branch-btn" data-branch-id="cse">Computer Science & Engg.</button>
+							<button class="branch-btn" data-branch-id="it">Information Technology</button>
+							<button class="branch-btn" data-branch-id="cme">Computer Engineering (CME)</button>
+							<button class="branch-btn" data-branch-id="cse_ai">CSE (Artificial Intelligence)</button>
+							<button class="branch-btn" data-branch-id="cse_aiml">CSE (AI & ML)</button>
+							<button class="branch-btn" data-branch-id="cse_ds">CSE (Data Science)</button>
+						</div>
+
+						<div id="branch-group-electronics" class="branch-list hidden">
+							<button class="branch-btn" data-branch-id="ece">Electronics & Comm. Engg.</button>
+							<button class="branch-btn" data-branch-id="ete">Electronics & Telecom. Engg.</button>
+							<button class="branch-btn" data-branch-id="eee">Electrical & Electronics Engg.</button>
+						</div>
+
+						<div id="branch-group-core" class="branch-list hidden">
+							<button class="branch-btn" data-branch-id="civil">Civil Engineering</button>
+							<button class="branch-btn" data-branch-id="mech">Mechanical Engineering</button>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 2. SIMPLIFIED WORKSPACE SCREEN -->
+			<section id="workspace-screen" class="workspace-container hidden">
+				<!-- Navigation Header -->
+				<header class="workspace-header">
+					<div class="header-nav-row">
+						<button id="change-branch-btn" class="nav-back-link">← Change Branch</button>
+						<button id="export-png-btn" class="nav-back-link icon-only" aria-label="Save as PNG Image" title="Save as PNG Image">
+							<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+						</button>
+					</div>
+					<h1 id="active-branch-title">Computer Science</h1>
+					<p class="subtitle">Semester IV (Main) Timetable</p>
+				</header>
+
+				<!-- Backlog Configuration Selector -->
+				<div class="backlog-collapsible glass">
+					<button id="toggle-backlog-btn" class="collapse-trigger">
+						<span class="trigger-label">➕ Include Backlog Subjects</span>
+						<span class="trigger-icon">▼</span>
+					</button>
+					<div id="backlog-checkboxes-panel" class="collapse-content">
+						<!-- Backlog subjects checkbox groups dynamically rendered here -->
+					</div>
+				</div>
+
+				<!-- Timetable list -->
+				<div id="timetable-list" class="timetable-list">
+					<!-- Dynamically rendered chronological list of dates -->
+				</div>
+			</section>
+		</main>
+
+		<!-- Footer -->
+		<footer class="app-footer">
+			<p>© 2026 Osmania University Student Portal. Designed for B.E. Class of 2028.</p>
+		</footer>
+
+		<!-- Script to handle all UI interactions -->
+		<script is:inline define:vars={{ branches }}>
+			let activeBranchId = null;
+
+			// DOM Elements
+			const landingScreen = document.getElementById('landing-screen');
+			const workspaceScreen = document.getElementById('workspace-screen');
+			const categorySelectorPanel = document.getElementById('category-selector-panel');
+			const branchSelectorPanel = document.getElementById('branch-selector-panel');
+			const backToCategories = document.getElementById('back-to-categories');
+			
+			const activeBranchTitle = document.getElementById('active-branch-title');
+			const changeBranchBtn = document.getElementById('change-branch-btn');
+			const exportPngBtn = document.getElementById('export-png-btn');
+			
+			const toggleBacklogBtn = document.getElementById('toggle-backlog-btn');
+			const backlogCheckboxesPanel = document.getElementById('backlog-checkboxes-panel');
+			const timetableList = document.getElementById('timetable-list');
+
+			// Fade transition utility
+			const fadeTransition = (fromEl, toEl, callback) => {
+				fromEl.classList.add('fade-out-active');
+				setTimeout(() => {
+					fromEl.classList.add('hidden');
+					fromEl.classList.remove('fade-out-active');
+					
+					toEl.classList.remove('hidden');
+					toEl.classList.add('fade-in-active');
+					
+					if (callback) callback();
+					
+					setTimeout(() => {
+						toEl.classList.remove('fade-in-active');
+					}, 250);
+				}, 150);
+			};
+
+			// Handle category select
+			document.querySelectorAll('.category-btn').forEach(btn => {
+				btn.addEventListener('click', () => {
+					const category = btn.dataset.category;
+					fadeTransition(categorySelectorPanel, branchSelectorPanel, () => {
+						document.querySelectorAll('.branch-list').forEach(l => l.classList.add('hidden'));
+						document.getElementById(`branch-group-${category}`).classList.remove('hidden');
+					});
+				});
+			});
+
+			// Back to categories
+			backToCategories.addEventListener('click', () => {
+				fadeTransition(branchSelectorPanel, categorySelectorPanel);
+			});
+
+			// Handle course select
+			document.querySelectorAll('.branch-btn').forEach(btn => {
+				btn.addEventListener('click', () => {
+					activeBranchId = btn.dataset.branchId;
+					const branch = branches.find(b => b.id === activeBranchId);
+					
+					fadeTransition(landingScreen, workspaceScreen, () => {
+						activeBranchTitle.textContent = branch.name;
+						renderBacklogOptions();
+						renderTimetable();
+					});
+				});
+			});
+
+			// Back to home
+			changeBranchBtn.addEventListener('click', () => {
+				fadeTransition(workspaceScreen, landingScreen, () => {
+					activeBranchId = null;
+					branchSelectorPanel.classList.add('hidden');
+					categorySelectorPanel.classList.remove('hidden');
+					backlogCheckboxesPanel.classList.remove('open');
+					timetableList.classList.remove('hidden');
+					toggleBacklogBtn.querySelector('.trigger-label').textContent = "➕ Include Backlog Subjects";
+				});
+			});
+
+			// Toggle Backlog Drawer & Hide/Show Timetable
+			toggleBacklogBtn.addEventListener('click', () => {
+				const isOpen = backlogCheckboxesPanel.classList.toggle('open');
+				
+				if (isOpen) {
+					timetableList.classList.add('hidden');
+					exportPngBtn.classList.add('hidden');
+					toggleBacklogBtn.querySelector('.trigger-label').textContent = "Confirm & View Timetable";
+				} else {
+					timetableList.classList.remove('hidden');
+					exportPngBtn.classList.remove('hidden');
+					updateTriggerLabel();
+					renderTimetable();
+				}
+			});
+
+			const updateTriggerLabel = () => {
+				const checkedCount = backlogCheckboxesPanel.querySelectorAll('.subject-checkbox:checked').length;
+				if (checkedCount > 0) {
+					toggleBacklogBtn.querySelector('.trigger-label').textContent = `✏️ Edit Backlog Subjects (${checkedCount} selected)`;
+				} else {
+					toggleBacklogBtn.querySelector('.trigger-label').textContent = "➕ Include Backlog Subjects";
+				}
+			};
+
+			// Build Backlogs Checkboxes list
+			const renderBacklogOptions = () => {
+				const branch = branches.find(b => b.id === activeBranchId);
+				if (!branch || !backlogCheckboxesPanel) return;
+
+				const backlogSemesters = [1, 2, 3];
+				let html = '';
+
+				backlogSemesters.forEach(sem => {
+					const semExams = branch.exams.filter(e => e.semester === sem);
+					if (semExams.length === 0) return;
+
+					// Find unique subjects
+					const subjects = [];
+					semExams.forEach(group => {
+						group.schedule.forEach(s => {
+							if (!subjects.includes(s.subject)) {
+								subjects.push(s.subject);
+							}
+						});
+					});
+
+					html += `
+						<div class="backlog-sem-section">
+							<h4>Semester ${sem === 1 ? 'I' : sem === 2 ? 'II' : 'III'}</h4>
+							<div class="backlog-grid">
+								${subjects.map(subject => `
+									<label class="simple-checkbox-label">
+										<input type="checkbox" class="subject-checkbox" data-sem="${sem}" data-subject="${subject}" />
+										<span class="custom-box"></span>
+										<span class="label-text">${subject}</span>
+									</label>
+								`).join('')}
+							</div>
+						</div>
+					`;
+				});
+
+				backlogCheckboxesPanel.innerHTML = html || '<p class="empty-backlog-text">No backlog subjects listed for this branch.</p>';
+			};
+
+			// Render Timetable Chronologically
+			const renderTimetable = () => {
+				const branch = branches.find(b => b.id === activeBranchId);
+				if (!branch) return;
+
+				const checkedBacklogKeys = Array.from(backlogCheckboxesPanel.querySelectorAll('.subject-checkbox:checked'))
+					.map(cb => `${cb.dataset.sem}-${cb.dataset.subject}`);
+
+				let examsList = [];
+
+				branch.exams.forEach(examGroup => {
+					const isMain = examGroup.type === 'Main';
+
+					examGroup.schedule.forEach(item => {
+						const key = `${examGroup.semester}-${item.subject}`;
+						if (isMain || checkedBacklogKeys.includes(key)) {
+							examsList.push({
+								date: item.date,
+								subject: item.subject,
+								semester: examGroup.semester,
+								type: examGroup.type,
+								time: examGroup.time
+							});
+						}
+					});
+				});
+
+				// Sort chronologically
+				examsList.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+				// Detect Clashes
+				const dateGroups = {};
+				examsList.forEach(exam => {
+					if (!dateGroups[exam.date]) {
+						dateGroups[exam.date] = [];
+					}
+					dateGroups[exam.date].push(exam);
+				});
+
+				examsList.forEach(exam => {
+					const sameDayExams = dateGroups[exam.date];
+					if (sameDayExams.length > 1) {
+						const sameSlot = sameDayExams.some(other => other !== exam && other.time === exam.time);
+						exam.clash = sameSlot ? 'time' : 'double';
+					} else {
+						exam.clash = null;
+					}
+				});
+
+				if (examsList.length === 0) {
+					timetableList.innerHTML = `<div class="empty-state">No exams in schedule.</div>`;
+					return;
+				}
+
+				// Build HTML
+				timetableList.innerHTML = examsList.map(exam => {
+					const formattedDate = new Date(exam.date).toLocaleDateString('en-US', {
+						weekday: 'short',
+						month: 'short',
+						day: 'numeric',
+						year: 'numeric'
+					});
+
+					const slotLabel = exam.time.includes('10:00 AM') ? 'Morning Slot (10-1)' : 'Afternoon Slot (2-5)';
+					const slotClass = exam.time.includes('10:00 AM') ? 'morning' : 'afternoon';
+					const typeClass = exam.type === 'Main' ? 'badge-main' : 'badge-backlog';
+
+					let clashMessage = '';
+					let clashClass = '';
+					if (exam.clash === 'time') {
+						clashClass = 'clash-critical';
+						clashMessage = `<div class="clash-alert error">⚠️ Same-session conflict! Two exams are scheduled in this slot.</div>`;
+					} else if (exam.clash === 'double') {
+						clashClass = 'clash-warning';
+						clashMessage = `<div class="clash-alert warning">⚠️ Double header! Morning & afternoon exams on the same day.</div>`;
+					}
+
+					return `
+						<div class="exam-card glass ${clashClass}">
+							<div class="exam-header">
+								<span class="exam-badge ${typeClass}">Sem ${exam.semester} • ${exam.type}</span>
+								<span class="session-badge ${slotClass}">${slotLabel}</span>
+							</div>
+							<h3 class="exam-subject">${exam.subject}</h3>
+							<div class="exam-date">${formattedDate}</div>
+							${clashMessage}
+						</div>
+					`;
+				}).join('');
+			};
+		</script>
+	</body>
+</html>
+
+<style is:global>
+	/* Pure Minimal Vercel/Apple Design System */
+	:root {
+		--bg-dark: #050507;
+		--bg-glow: rgba(79, 70, 229, 0.08);
+		
+		--border: rgba(255, 255, 255, 0.08);
+		--border-hover: rgba(255, 255, 255, 0.16);
+		--card-bg: rgba(10, 10, 12, 0.6);
+		
+		--text-primary: #ffffff;
+		--text-secondary: #94a3b8;
+		--text-muted: #475569;
+		
+		--primary: #5850ec;
+		--primary-hover: #4f46e5;
+		
+		--morning-bg: rgba(16, 185, 129, 0.08);
+		--morning-text: #10b981;
+		
+		--afternoon-bg: rgba(139, 92, 246, 0.08);
+		--afternoon-text: #a78bfa;
+
+		--main-bg: rgba(79, 70, 229, 0.12);
+		--main-text: #818cf8;
+		
+		--backlog-bg: rgba(244, 63, 94, 0.12);
+		--backlog-text: #fb7185;
+
+		--warning-bg: rgba(245, 158, 11, 0.08);
+		--warning-text: #f59e0b;
+		--warning-border: rgba(245, 158, 11, 0.2);
+		
+		--error-bg: rgba(239, 68, 68, 0.08);
+		--error-text: #ef4444;
+		--error-border: rgba(239, 68, 68, 0.2);
+
+		--font-main: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+		--font-header: 'Outfit', system-ui, -apple-system, sans-serif;
+	}
+
+	* {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	body {
+		background-color: var(--bg-dark);
+		color: var(--text-primary);
+		font-family: var(--font-main);
+		min-height: 100vh;
+		display: flex;
+		flex-direction: column;
+		overflow-x: hidden;
+		position: relative;
+	}
+
+	.hidden {
+		display: none !important;
+	}
+
+	/* Simple Ambient Glow */
+	.bg-glow {
+		position: fixed;
+		top: -10%;
+		left: 50%;
+		transform: translateX(-50%);
+		width: 800px;
+		height: 400px;
+		background: radial-gradient(circle, var(--bg-glow) 0%, transparent 70%);
+		z-index: -1;
+		pointer-events: none;
+	}
+
+	.glass {
+		background: var(--card-bg);
+		backdrop-filter: blur(20px) saturate(180%);
+		-webkit-backdrop-filter: blur(20px) saturate(180%);
+		border: 1px solid var(--border);
+	}
+
+	/* Layout */
+	.app-layout {
+		width: 100%;
+		max-width: 680px; /* Highly focused, single column layout */
+		margin: 0 auto;
+		padding: 3rem 1.5rem;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+	}
+
+	/* Animations */
+	.fade-out-active {
+		opacity: 0;
+		transform: scale(0.98) translateY(-4px);
+		transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.fade-in-active {
+		animation: simpleFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+	}
+
+	@keyframes simpleFadeIn {
+		from { opacity: 0; transform: scale(0.98) translateY(4px); }
+		to { opacity: 1; transform: scale(1) translateY(0); }
+	}
+
+	.animate-fade-in {
+		animation: simpleFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+	}
+
+	/* ==========================================================================
+	   Landing Page Style
+	   ========================================================================== */
+	.landing-container {
+		width: 100%;
+		margin: auto 0;
+	}
+
+	.landing-card {
+		padding: 2.5rem;
+		border-radius: 20px;
+	}
+
+	.uni-tag {
+		font-family: var(--font-header);
+		font-size: 0.72rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--text-muted);
+		margin-bottom: 0.5rem;
+	}
+
+	.landing-card h2 {
+		font-family: var(--font-header);
+		font-size: 1.85rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+	}
+
+	.landing-card .subtitle {
+		font-size: 0.9rem;
+		color: var(--text-secondary);
+		margin-top: 0.25rem;
+		margin-bottom: 0.75rem;
+	}
+
+	/* Sleek details badges container */
+	.landing-badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		margin-bottom: 2rem;
+	}
+
+	.landing-badges .badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.35rem 0.75rem;
+		font-family: var(--font-main);
+		font-size: 0.75rem;
+		font-weight: 600;
+		border-radius: 99px;
+		border: 1px solid var(--border);
+		background: rgba(255, 255, 255, 0.02);
+		color: var(--text-secondary);
+		transition: all 0.2s ease;
+	}
+
+	.landing-badges .badge:hover {
+		border-color: var(--border-hover);
+		color: var(--text-primary);
+		background: rgba(255, 255, 255, 0.04);
+	}
+
+	.badge-icon {
+		color: var(--text-muted);
+		transition: color 0.2s ease;
+	}
+
+	.landing-badges .badge:hover .badge-icon {
+		color: var(--primary);
+	}
+
+	.selection-panel {
+		display: flex;
+		flex-direction: column;
+	}
+
+	/* Categories list */
+	.category-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.category-btn {
+		display: flex;
+		align-items: center;
+		padding: 1.1rem 1.25rem;
+		background: rgba(255, 255, 255, 0.02);
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		color: var(--text-primary);
+		font-family: var(--font-main);
+		font-size: 0.95rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+		text-align: left;
+	}
+
+	.category-btn:hover {
+		background: rgba(255, 255, 255, 0.05);
+		border-color: var(--border-hover);
+		transform: translateX(2px);
+	}
+
+	.category-btn .dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		margin-right: 0.85rem;
+		flex-shrink: 0;
+	}
+
+	.dot.cyan { background-color: #06b6d4; }
+	.dot.purple { background-color: #8b5cf6; }
+	.dot.amber { background-color: #f59e0b; }
+
+	.category-btn .label {
+		flex: 1;
+	}
+
+	.category-btn .chevron {
+		color: var(--text-muted);
+		transition: transform 0.2s ease;
+	}
+
+	.category-btn:hover .chevron {
+		transform: translateX(2px);
+		color: var(--text-primary);
+	}
+
+	/* Branches Panel List */
+	.back-link {
+		background: none;
+		border: none;
+		color: var(--text-secondary);
+		font-family: var(--font-main);
+		font-size: 0.85rem;
+		font-weight: 600;
+		cursor: pointer;
+		margin-bottom: 1.25rem;
+		align-self: flex-start;
+		transition: color 0.2s ease;
+	}
+
+	.back-link:hover {
+		color: var(--text-primary);
+	}
+
+	.branch-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.65rem;
+		max-height: 320px;
+		overflow-y: auto;
+		padding-right: 0.25rem;
+	}
+
+	.branch-list::-webkit-scrollbar {
+		width: 4px;
+	}
+
+	.branch-list::-webkit-scrollbar-thumb {
+		background: rgba(255, 255, 255, 0.1);
+		border-radius: 99px;
+	}
+
+	.branch-btn {
+		padding: 0.95rem 1.15rem;
+		background: rgba(255, 255, 255, 0.02);
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		color: var(--text-secondary);
+		font-family: var(--font-main);
+		font-size: 0.9rem;
+		font-weight: 600;
+		cursor: pointer;
+		text-align: left;
+		transition: all 0.2s ease;
+	}
+
+	.branch-btn:hover {
+		background: rgba(255, 255, 255, 0.04);
+		border-color: var(--border-hover);
+		color: var(--text-primary);
+	}
+
+	/* ==========================================================================
+	   Workspace Style
+	   ========================================================================== */
+	.workspace-container {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		animation: simpleFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+	}
+
+	.workspace-header {
+		display: flex;
+		flex-direction: column;
+		margin-bottom: 0.5rem;
+	}
+
+	.header-nav-row {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 0.75rem;
+	}
+
+	.nav-back-link {
+		background: none;
+		border: none;
+		color: var(--text-secondary);
+		font-family: var(--font-main);
+		font-size: 0.85rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: color 0.2s ease, opacity 0.2s ease;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.nav-back-link.icon-only {
+		padding: 0.4rem;
+		border-radius: 8px;
+		border: 1px solid var(--border);
+		background: rgba(255, 255, 255, 0.02);
+	}
+
+	.nav-back-link.icon-only:hover {
+		background: rgba(255, 255, 255, 0.06);
+		border-color: var(--border-hover);
+	}
+
+	.nav-back-link:hover {
+		color: var(--text-primary);
+	}
+
+	.workspace-header h1 {
+		font-family: var(--font-header);
+		font-size: 2.15rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		line-height: 1.15;
+	}
+
+	.workspace-header .subtitle {
+		color: var(--text-secondary);
+		font-size: 1rem;
+		margin-top: 0.2rem;
+	}
+
+	/* Minimal Backlogs Panel Collapsible */
+	.backlog-collapsible {
+		border-radius: 12px;
+		overflow: hidden;
+	}
+
+	.collapse-trigger {
+		width: 100%;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 0.9rem 1.25rem;
+		background: none;
+		border: none;
+		color: var(--text-secondary);
+		font-family: var(--font-main);
+		font-size: 0.85rem;
+		font-weight: 700;
+		cursor: pointer;
+		text-align: left;
+		transition: color 0.2s ease;
+	}
+
+	.collapse-trigger:hover {
+		color: var(--text-primary);
+	}
+
+	.trigger-icon {
+		font-size: 0.65rem;
+		transition: transform 0.2s ease;
+	}
+
+	.collapse-content {
+		max-height: 0;
+		overflow: hidden;
+		opacity: 0;
+		transition: max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+		padding: 0 1.25rem;
+		background: rgba(255, 255, 255, 0.01);
+	}
+
+	.collapse-content.open {
+		max-height: 2000px;
+		opacity: 1;
+		padding-bottom: 1.25rem;
+		border-top: 1px solid var(--border);
+	}
+
+	.collapse-content.open ~ .collapse-trigger .trigger-icon {
+		transform: rotate(180deg);
+	}
+
+	.backlog-sem-section {
+		margin-top: 1rem;
+	}
+
+	.backlog-sem-section h4 {
+		font-family: var(--font-header);
+		font-size: 0.8rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--text-muted);
+		margin-bottom: 0.65rem;
+	}
+
+	.backlog-grid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0.6rem;
+	}
+
+	/* Simple custom checkbox style */
+	.simple-checkbox-label {
+		display: flex;
+		align-items: center;
+		cursor: pointer;
+		position: relative;
+		user-select: none;
+		padding: 0.3rem 0;
+	}
+
+	.simple-checkbox-label input {
+		position: absolute;
+		opacity: 0;
+		width: 100%;
+		height: 100%;
+		top: 0;
+		left: 0;
+		margin: 0;
+		cursor: pointer;
+		z-index: 2;
+	}
+
+	.custom-box {
+		width: 15px;
+		height: 15px;
+		border-radius: 4px;
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		background: rgba(255, 255, 255, 0.02);
+		margin-right: 0.75rem;
+		position: relative;
+		flex-shrink: 0;
+		transition: all 0.2s ease;
+		z-index: 1;
+	}
+
+	.simple-checkbox-label input:checked ~ .custom-box {
+		background: var(--primary);
+		border-color: var(--primary);
+	}
+
+	.simple-checkbox-label input:checked ~ .custom-box::after {
+		content: "";
+		position: absolute;
+		left: 4.5px;
+		top: 1.5px;
+		width: 4px;
+		height: 7px;
+		border: solid white;
+		border-width: 0 1.8px 1.8px 0;
+		transform: rotate(45deg);
+	}
+
+	.label-text {
+		font-size: 0.85rem;
+		color: var(--text-secondary);
+		transition: color 0.2s ease;
+		z-index: 1;
+		line-height: 1.25;
+	}
+
+	.simple-checkbox-label:hover .label-text {
+		color: var(--text-primary);
+	}
+
+	.simple-checkbox-label input:checked ~ .label-text {
+		color: var(--text-primary);
+		font-weight: 500;
+	}
+
+	/* ==========================================================================
+	   Timetable list layout
+	   ========================================================================== */
+	.timetable-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.exam-card {
+		padding: 1.15rem 1.5rem;
+		border-radius: 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.exam-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.exam-badge {
+		font-size: 0.68rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
+		padding: 0.2rem 0.5rem;
+		border-radius: 5px;
+	}
+
+	.badge-main {
+		background: var(--main-bg);
+		color: var(--main-text);
+	}
+
+	.badge-backlog {
+		background: var(--backlog-bg);
+		color: var(--backlog-text);
+	}
+
+	.session-badge {
+		font-size: 0.68rem;
+		font-weight: 600;
+		padding: 0.2rem 0.5rem;
+		border-radius: 5px;
+	}
+
+	.session-badge.morning {
+		background: var(--morning-bg);
+		color: var(--morning-text);
+	}
+
+	.session-badge.afternoon {
+		background: var(--afternoon-bg);
+		color: var(--afternoon-text);
+	}
+
+	.exam-subject {
+		font-family: var(--font-header);
+		font-size: 1.15rem;
+		font-weight: 700;
+		color: var(--text-primary);
+		line-height: 1.25;
+		margin-top: 0.15rem;
+	}
+
+	.exam-date {
+		font-size: 0.8rem;
+		color: var(--text-secondary);
+	}
+
+	/* Clash banners */
+	.clash-alert {
+		font-size: 0.78rem;
+		font-weight: 600;
+		padding: 0.45rem 0.75rem;
+		border-radius: 8px;
+		margin-top: 0.4rem;
+		border: 1px solid transparent;
+	}
+
+	.clash-alert.warning {
+		background: var(--warning-bg);
+		color: var(--warning-text);
+		border-color: var(--warning-border);
+	}
+
+	.clash-alert.error {
+		background: var(--error-bg);
+		color: var(--error-text);
+		border-color: var(--error-border);
+	}
+
+	.exam-card.clash-critical {
+		border-color: rgba(239, 68, 68, 0.25);
+		background: linear-gradient(135deg, rgba(239, 68, 68, 0.01) 0%, var(--card-bg) 100%);
+	}
+
+	.exam-card.clash-warning {
+		border-color: rgba(245, 158, 11, 0.25);
+		background: linear-gradient(135deg, rgba(245, 158, 11, 0.01) 0%, var(--card-bg) 100%);
+	}
+
+	.empty-state {
+		text-align: center;
+		padding: 3rem 1.5rem;
+		color: var(--text-secondary);
+		font-size: 0.9rem;
+	}
+
+	/* Footer */
+	.app-footer {
+		text-align: center;
+		padding: 2.5rem 1.5rem;
+		color: var(--text-muted);
+		font-size: 0.75rem;
+		margin-top: auto;
+	}
+
+	/* Mobile responsive adjustments */
+	@media (max-width: 600px) {
+		.app-layout {
+			padding: 2rem 1.15rem;
+		}
+
+		.landing-card {
+			padding: 1.75rem 1.5rem;
+		}
+
+		.landing-card h2 {
+			font-size: 1.5rem;
+		}
+
+		.workspace-header h1 {
+			font-size: 1.75rem;
+		}
+
+		.exam-card {
+			padding: 1rem 1.25rem;
+		}
+
+		.exam-subject {
+			font-size: 1.05rem;
+		}
+
+		.backlog-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
