@@ -19,17 +19,17 @@ const branches = data.branches;
 		<meta name="description" content="Simple exam timetable planner for MJCET / Osmania University B.E. Class of 2028. Consolidated Semester IV and backlog exams." />
 		<title>MJCET / OU B.E. Class of 2028 Timetable Planner</title>
 		
-		<!-- Google Fonts - Outfit & Plus Jakarta Sans -->
+		<!-- Google Fonts - JetBrains Mono -->
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-		<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-		
-		<!-- html2canvas library for PNG exports -->
-		<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" is:inline></script>
+		<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
 	</head>
 	<body>
 		<!-- Soft Radial Background Glow -->
 		<div class="bg-glow"></div>
+
+		<!-- Hidden container to pass static data to Vite-bundled client script -->
+		<div id="app-data" data-branches={JSON.stringify(branches)} class="hidden"></div>
 
 		<main class="app-layout">
 			<!-- 1. LANDING SCREEN -->
@@ -136,9 +136,13 @@ const branches = data.branches;
 			<p>© 2026 Osmania University Student Portal. Designed for B.E. Class of 2028.</p>
 		</footer>
 
-		<!-- Script to handle all UI interactions -->
-		<script is:inline define:vars={{ branches }}>
+		<!-- Script to handle all UI interactions (Bundled by Vite) -->
+		<script>
+			import html2canvas from 'html2canvas';
+
 			let activeBranchId = null;
+			const appDataEl = document.getElementById('app-data');
+			const branches = JSON.parse(appDataEl.dataset.branches);
 
 			// DOM Elements
 			const landingScreen = document.getElementById('landing-screen');
@@ -279,6 +283,11 @@ const branches = data.branches;
 				});
 
 				backlogCheckboxesPanel.innerHTML = html || '<p class="empty-backlog-text">No backlog subjects listed for this branch.</p>';
+
+				// Re-attach listeners on new checkboxes
+				backlogCheckboxesPanel.querySelectorAll('.subject-checkbox').forEach(cb => {
+					cb.addEventListener('change', renderTimetable);
+				});
 			};
 
 			// Render Timetable Chronologically
@@ -371,12 +380,38 @@ const branches = data.branches;
 					`;
 				}).join('');
 			};
+
+			// Export to PNG Image via bundled html2canvas
+			exportPngBtn.addEventListener('click', () => {
+				const target = document.getElementById('timetable-list');
+				if (!target) return;
+
+				exportPngBtn.style.opacity = '0.5';
+
+				html2canvas(target, {
+					backgroundColor: '#050507',
+					scale: 2.5, // Crisp output resolution
+					logging: false,
+					useCORS: true
+				}).then(canvas => {
+					const link = document.createElement('a');
+					link.download = `${activeBranchId}_exam_timetable.png`;
+					link.href = canvas.toDataURL('image/png');
+					link.click();
+
+					// Restore button state
+					exportPngBtn.style.opacity = '1';
+				}).catch(err => {
+					console.error('PNG export failed:', err);
+					exportPngBtn.style.opacity = '1';
+				});
+			});
 		</script>
 	</body>
 </html>
 
 <style is:global>
-	/* Pure Minimal Vercel/Apple Design System */
+	/* Pure Minimal Vercel/Apple Design System - Entirely JetBrains Mono */
 	:root {
 		--bg-dark: #050507;
 		--bg-glow: rgba(79, 70, 229, 0.08);
@@ -387,7 +422,7 @@ const branches = data.branches;
 		
 		--text-primary: #ffffff;
 		--text-secondary: #94a3b8;
-		--text-muted: #475569;
+		--text-muted: #64748b; /* Bumped from #475569 to #64748b for WCAG AA readability compliance */
 		
 		--primary: #5850ec;
 		--primary-hover: #4f46e5;
@@ -412,8 +447,9 @@ const branches = data.branches;
 		--error-text: #ef4444;
 		--error-border: rgba(239, 68, 68, 0.2);
 
-		--font-main: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-		--font-header: 'Outfit', system-ui, -apple-system, sans-serif;
+		--font-main: 'JetBrains Mono', monospace;
+		--font-header: 'JetBrains Mono', monospace;
+		--font-mono: 'JetBrains Mono', monospace;
 	}
 
 	* {
@@ -503,7 +539,7 @@ const branches = data.branches;
 	}
 
 	.uni-tag {
-		font-family: var(--font-header);
+		font-family: var(--font-mono);
 		font-size: 0.72rem;
 		font-weight: 700;
 		text-transform: uppercase;
@@ -539,9 +575,9 @@ const branches = data.branches;
 		align-items: center;
 		gap: 0.4rem;
 		padding: 0.35rem 0.75rem;
-		font-family: var(--font-main);
-		font-size: 0.75rem;
-		font-weight: 600;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 700;
 		border-radius: 99px;
 		border: 1px solid var(--border);
 		background: rgba(255, 255, 255, 0.02);
@@ -629,8 +665,8 @@ const branches = data.branches;
 		background: none;
 		border: none;
 		color: var(--text-secondary);
-		font-family: var(--font-main);
-		font-size: 0.85rem;
+		font-family: var(--font-mono);
+		font-size: 0.82rem;
 		font-weight: 600;
 		cursor: pointer;
 		margin-bottom: 1.25rem;
@@ -707,8 +743,8 @@ const branches = data.branches;
 		background: none;
 		border: none;
 		color: var(--text-secondary);
-		font-family: var(--font-main);
-		font-size: 0.85rem;
+		font-family: var(--font-mono);
+		font-size: 0.82rem;
 		font-weight: 600;
 		cursor: pointer;
 		transition: color 0.2s ease, opacity 0.2s ease;
@@ -743,6 +779,7 @@ const branches = data.branches;
 
 	.workspace-header .subtitle {
 		color: var(--text-secondary);
+		font-family: var(--font-main);
 		font-size: 1rem;
 		margin-top: 0.2rem;
 	}
@@ -762,8 +799,8 @@ const branches = data.branches;
 		background: none;
 		border: none;
 		color: var(--text-secondary);
-		font-family: var(--font-main);
-		font-size: 0.85rem;
+		font-family: var(--font-mono);
+		font-size: 0.82rem;
 		font-weight: 700;
 		cursor: pointer;
 		text-align: left;
@@ -804,8 +841,8 @@ const branches = data.branches;
 	}
 
 	.backlog-sem-section h4 {
-		font-family: var(--font-header);
-		font-size: 0.8rem;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
 		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
@@ -913,7 +950,8 @@ const branches = data.branches;
 	}
 
 	.exam-badge {
-		font-size: 0.68rem;
+		font-family: var(--font-mono);
+		font-size: 0.65rem;
 		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.02em;
@@ -932,8 +970,9 @@ const branches = data.branches;
 	}
 
 	.session-badge {
-		font-size: 0.68rem;
-		font-weight: 600;
+		font-family: var(--font-mono);
+		font-size: 0.65rem;
+		font-weight: 700;
 		padding: 0.2rem 0.5rem;
 		border-radius: 5px;
 	}
@@ -958,14 +997,16 @@ const branches = data.branches;
 	}
 
 	.exam-date {
-		font-size: 0.8rem;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
 		color: var(--text-secondary);
 	}
 
 	/* Clash banners */
 	.clash-alert {
-		font-size: 0.78rem;
-		font-weight: 600;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 700;
 		padding: 0.45rem 0.75rem;
 		border-radius: 8px;
 		margin-top: 0.4rem;
@@ -1006,7 +1047,8 @@ const branches = data.branches;
 		text-align: center;
 		padding: 2.5rem 1.5rem;
 		color: var(--text-muted);
-		font-size: 0.75rem;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
 		margin-top: auto;
 	}
 
