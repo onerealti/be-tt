@@ -1,43 +1,26 @@
-# Astro Starter Kit: Minimal
+# MJCET / Osmania University B.E. Class of 2028 Timetable Planner
 
-```sh
-pnpm create astro@latest -- --template minimal
-```
+A clean, minimalist, mobile-first static web application for students of MJCET (B.E. Class of 2028) to plan and review their Semester IV main exams alongside backlog subjects.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## ✨ Features
+- 📱 **Mobile-First Design**: Optimized for single-column screen layouts across mobile and desktop.
+- ➕ **Granular Backlog Selector**: Select previous semester backlog subjects to dynamically merge them chronologically into the main calendar.
+- ⚡ **Clash & Conflict Notices**: Instantly highlights same-day double headers or same-session slot overlaps.
+- 📥 **Save as PNG**: High-resolution image export capability utilizing `html2canvas` directly from the dashboard.
+- 🎨 **Minimal Glassmorphic Theme**: Clean black-dark space aesthetic with smooth CSS keyframe fade transitions.
 
-## 🚀 Project Structure
+## 🛠️ Project Setup
 
-Inside of your Astro project, you'll see the following folders and files:
+### Commands
+| Command | Action |
+| :--- | :--- |
+| `pnpm install` | Installs dependencies |
+| `pnpm dev` | Starts local dev server at `localhost:4321` |
+| `pnpm build` | Builds the static website to `./dist/` |
+| `pnpm preview` | Previews the build locally |
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## 📦 Tech Stack
+- **Framework**: Astro (Static output)
+- **Data Model**: YAML (`src/data/timetable.yaml`)
+- **Styling**: Vanilla CSS (Tailored variables)
+- **Tooling**: pnpm, Vite, html2canvas
