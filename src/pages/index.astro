@@ -62,17 +62,17 @@ const branches = data.branches;
 					<!-- Category Selection Screen -->
 					<div id="category-selector-panel" class="selection-panel">
 						<div class="category-list">
-							<button class="category-btn" data-category="computing">
+							<button class="category-btn stagger-item" data-category="computing" style="animation-delay: 50ms">
 								<span class="dot cyan"></span>
 								<span class="label">Computing & IT</span>
 								<span class="chevron">→</span>
 							</button>
-							<button class="category-btn" data-category="electronics">
+							<button class="category-btn stagger-item" data-category="electronics" style="animation-delay: 100ms">
 								<span class="dot purple"></span>
 								<span class="label">Electrical & Telecom</span>
 								<span class="chevron">→</span>
 							</button>
-							<button class="category-btn" data-category="core">
+							<button class="category-btn stagger-item" data-category="core" style="animation-delay: 150ms">
 								<span class="dot amber"></span>
 								<span class="label">Core Engineering</span>
 								<span class="chevron">→</span>
@@ -85,23 +85,23 @@ const branches = data.branches;
 						<button id="back-to-categories" class="back-link">← Back to categories</button>
 						
 						<div id="branch-group-computing" class="branch-list hidden">
-							<button class="branch-btn" data-branch-id="cse">Computer Science & Engg.</button>
-							<button class="branch-btn" data-branch-id="it">Information Technology</button>
-							<button class="branch-btn" data-branch-id="cme">Computer Engineering (CME)</button>
-							<button class="branch-btn" data-branch-id="cse_ai">CSE (Artificial Intelligence)</button>
-							<button class="branch-btn" data-branch-id="cse_aiml">CSE (AI & ML)</button>
-							<button class="branch-btn" data-branch-id="cse_ds">CSE (Data Science)</button>
+							<button class="branch-btn stagger-item" data-branch-id="cse" style="animation-delay: 30ms">Computer Science & Engg.</button>
+							<button class="branch-btn stagger-item" data-branch-id="it" style="animation-delay: 60ms">Information Technology</button>
+							<button class="branch-btn stagger-item" data-branch-id="cme" style="animation-delay: 90ms">Computer Engineering (CME)</button>
+							<button class="branch-btn stagger-item" data-branch-id="cse_ai" style="animation-delay: 120ms">CSE (Artificial Intelligence)</button>
+							<button class="branch-btn stagger-item" data-branch-id="cse_aiml" style="animation-delay: 150ms">CSE (AI & ML)</button>
+							<button class="branch-btn stagger-item" data-branch-id="cse_ds" style="animation-delay: 180ms">CSE (Data Science)</button>
 						</div>
 
 						<div id="branch-group-electronics" class="branch-list hidden">
-							<button class="branch-btn" data-branch-id="ece">Electronics & Comm. Engg.</button>
-							<button class="branch-btn" data-branch-id="ete">Electronics & Telecom. Engg.</button>
-							<button class="branch-btn" data-branch-id="eee">Electrical & Electronics Engg.</button>
+							<button class="branch-btn stagger-item" data-branch-id="ece" style="animation-delay: 30ms">Electronics & Comm. Engg.</button>
+							<button class="branch-btn stagger-item" data-branch-id="ete" style="animation-delay: 60ms">Electronics & Telecom. Engg.</button>
+							<button class="branch-btn stagger-item" data-branch-id="eee" style="animation-delay: 90ms">Electrical & Electronics Engg.</button>
 						</div>
 
 						<div id="branch-group-core" class="branch-list hidden">
-							<button class="branch-btn" data-branch-id="civil">Civil Engineering</button>
-							<button class="branch-btn" data-branch-id="mech">Mechanical Engineering</button>
+							<button class="branch-btn stagger-item" data-branch-id="civil" style="animation-delay: 30ms">Civil Engineering</button>
+							<button class="branch-btn stagger-item" data-branch-id="mech" style="animation-delay: 60ms">Mechanical Engineering</button>
 						</div>
 					</div>
 				</div>
@@ -352,8 +352,8 @@ const branches = data.branches;
 					return;
 				}
 
-				// Build HTML
-				timetableList.innerHTML = examsList.map(exam => {
+				// Build HTML with staggered animation delay
+				timetableList.innerHTML = examsList.map((exam, index) => {
 					const formattedDate = new Date(exam.date).toLocaleDateString('en-US', {
 						weekday: 'short',
 						month: 'short',
@@ -376,7 +376,7 @@ const branches = data.branches;
 					}
 
 					return `
-						<div class="exam-card glass ${clashClass}">
+						<div class="exam-card glass ${clashClass} stagger-item" style="animation-delay: ${index * 35}ms">
 							<div class="exam-header">
 								<span class="exam-badge ${typeClass}">Sem ${exam.semester} • ${exam.type}</span>
 								<span class="session-badge ${slotClass}">${slotLabel}</span>
@@ -388,6 +388,32 @@ const branches = data.branches;
 					`;
 				}).join('');
 			};
+
+			// Export to PNG Image via bundled html2canvas
+			exportPngBtn.addEventListener('click', () => {
+				const target = document.getElementById('timetable-list');
+				if (!target) return;
+
+				exportPngBtn.style.opacity = '0.5';
+
+				html2canvas(target, {
+					backgroundColor: '#050507',
+					scale: 2.5, // Crisp output resolution
+					logging: false,
+					useCORS: true
+				}).then(canvas => {
+					const link = document.createElement('a');
+					link.download = `${activeBranchId}_exam_timetable.png`;
+					link.href = canvas.toDataURL('image/png');
+					link.click();
+
+					// Restore button state
+					exportPngBtn.style.opacity = '1';
+				}).catch(err => {
+					console.error('PNG export failed:', err);
+					exportPngBtn.style.opacity = '1';
+				});
+			});
 		</script>
 	</body>
 </html>
@@ -507,6 +533,23 @@ const branches = data.branches;
 		animation: simpleFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 	}
 
+	/* Premium Staggered entrance animation definition */
+	.stagger-item {
+		opacity: 0;
+		animation: staggerEntrance 0.35s cubic-bezier(0.215, 0.61, 0.355, 1) forwards;
+	}
+
+	@keyframes staggerEntrance {
+		from {
+			opacity: 0;
+			transform: translateY(8px) scale(0.99);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+
 	/* ==========================================================================
 	   Landing Page Style
 	   ========================================================================== */
@@ -617,14 +660,15 @@ const branches = data.branches;
 		font-size: 0.95rem;
 		font-weight: 600;
 		cursor: pointer;
-		transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+		transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 		text-align: left;
 	}
 
 	.category-btn:hover {
 		background: rgba(255, 255, 255, 0.05);
 		border-color: var(--border-hover);
-		transform: translateX(2px);
+		transform: translateY(-2px);
+		box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 	}
 
 	.category-btn .dot {
@@ -645,11 +689,11 @@ const branches = data.branches;
 
 	.category-btn .chevron {
 		color: var(--text-muted);
-		transition: transform 0.2s ease;
+		transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
 	}
 
 	.category-btn:hover .chevron {
-		transform: translateX(2px);
+		transform: translateX(4px);
 		color: var(--text-primary);
 	}
 
@@ -700,13 +744,14 @@ const branches = data.branches;
 		font-weight: 600;
 		cursor: pointer;
 		text-align: left;
-		transition: all 0.2s ease;
+		transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 	}
 
 	.branch-btn:hover {
 		background: rgba(255, 255, 255, 0.04);
 		border-color: var(--border-hover);
 		color: var(--text-primary);
+		transform: translateX(3px);
 	}
 
 	/* ==========================================================================
@@ -933,6 +978,13 @@ const branches = data.branches;
 		display: flex;
 		flex-direction: column;
 		gap: 0.4rem;
+		transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	.exam-card:hover {
+		transform: translateY(-2px);
+		border-color: var(--border-hover);
+		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 	}
 
 	.exam-header {
