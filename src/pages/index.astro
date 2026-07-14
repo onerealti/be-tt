@@ -470,7 +470,25 @@ const branches = data.branches;
 					backgroundColor: '#050507',
 					scale: 2.5, // Crisp high-res output resolution
 					logging: false,
-					useCORS: true
+					useCORS: true,
+					onclone: (clonedDoc) => {
+						const clonedTarget = clonedDoc.getElementById('timetable-capture-area');
+						if (clonedTarget) {
+							// Force the capture area container to be static and fully visible in the clone
+							clonedTarget.style.opacity = '1';
+							clonedTarget.style.transform = 'none';
+							clonedTarget.style.animation = 'none';
+
+							// Force all stagger-item elements (cards) to be instantly fully visible
+							const elements = clonedTarget.querySelectorAll('.stagger-item');
+							elements.forEach(el => {
+								el.style.animation = 'none';
+								el.style.opacity = '1';
+								el.style.transform = 'none';
+								el.style.transition = 'none';
+							});
+						}
+					}
 				}).then(canvas => {
 					const link = document.createElement('a');
 					link.download = `${activeBranchId}_exam_timetable.png`;
@@ -1270,3 +1288,4 @@ const branches = data.branches;
 		}
 	}
 </style>
+</html>
