@@ -1,6 +1,6 @@
 # MJCET / Osmania University B.E. Class of 2028 Timetable Planner
 
-A clean, minimalist, mobile-first static web application for students of MJCET (B.E. Class of 2028) to plan and review their Semester IV main exams alongside backlog subjects.
+A clean, minimalist, mobile-first static web application for students of MJCET (B.E. Class of 2028) to plan and review their Semester V main exams alongside backlog subjects.
 
 ## ✨ Features
 - 📱 **Mobile-First Design**: Optimized for single-column screen layouts across mobile and desktop.
