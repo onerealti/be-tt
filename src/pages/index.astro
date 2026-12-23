@@ -14,7 +14,7 @@ const branches = data.branches;
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content="Simple exam timetable planner for MJCET / Osmania University B.E. Class of 2028. Consolidated Semester V and backlog exams." />
 		<title>MJCET / OU B.E. Class of 2028 Timetable Planner</title>
@@ -177,7 +177,7 @@ const branches = data.branches;
 
 		<!-- Footer -->
 		<footer class="app-footer">
-			<p>© 2026 Osmania University Student Portal. Designed for B.E. Class of 2028.</p>
+			<p>Unofficial planner for B.E. Class of 2028. Check dates against the official Osmania University timetable.</p>
 		</footer>
 
 		<!-- Script to handle all UI interactions (Bundled by Vite) -->
@@ -428,7 +428,8 @@ const branches = data.branches;
 						weekday: 'short',
 						month: 'short',
 						day: 'numeric',
-						year: 'numeric'
+						year: 'numeric',
+						timeZone: 'UTC'
 					});
 
 					const slotLabel = exam.time.includes('10:00 AM') ? 'Morning Slot (10-1)' : 'Afternoon Slot (2-5)';

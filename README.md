@@ -2,6 +2,8 @@
 
 A clean, minimalist, mobile-first static web application for students of MJCET (B.E. Class of 2028) to plan and review their Semester V main exams alongside backlog subjects.
 
+**Live:** https://be-tt.murtaza.rocks (unofficial; check dates against the official OU timetable)
+
 ## ✨ Features
 - 📱 **Mobile-First Design**: Optimized for single-column screen layouts across mobile and desktop.
 - ➕ **Granular Backlog Selector**: Select previous semester backlog subjects to dynamically merge them chronologically into the main calendar.
